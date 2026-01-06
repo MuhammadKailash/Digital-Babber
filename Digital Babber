@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Babber</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Digital Babber</h1>
+  <p>Smart AI Content Dashboard</p>
+</header>
+<nav>
+  <a href="#youtube">YouTube</a>
+  <a href="#facebook">Facebook</a>
+  <a href="#instagram">Instagram</a>
+  <a href="#tiktok">TikTok</a>
+  <a href="#ai">AI Tool</a>
+  <a href="https://telegram.com/">Telegram</a>
+  <a href="https://twitter.com/">Twitter</a>
+</nav>
+<main class="container">
+  <section class="cards">
+    <div class="card"><h2>YouTube</h2><button onclick="openPlatform('https://youtube.com')">Open</button></div>
+    <div class="card"><h2>Facebook</h2><button onclick="openPlatform('https://facebook.com')">Open</button></div>
+    <div class="card"><h2>Instagram</h2><button onclick="openPlatform('https://instagram.com')">Open</button></div>
+    <div class="card"><h2>TikTok</h2><button onclick="openPlatform('https://tiktok.com')">Open</button></div>
+  </section>
+
+  <section class="card" id="ai">
+    <h2>AI Content Generator</h2>
+    <input type="text" id="topic" placeholder="Enter topic">
+    <select id="platform">
+      <option>YouTube</option>
+      <option>TikTok</option>
+      <option>Instagram</option>
+    </select>
+    <select id="language">
+      <option value="English">English</option>
+      <option value="Arabic">عربي</option>
+      <option value="Spanish">Español</option>
+      <option value="French">Français</option>
+      <option value="Hindi">हिन्दी</option>
+      <option value="Chinese">中文</option>
+      <option value="Portuguese">Português</option>
+      <option value="Russian">Русский</option>
+      <option value="Japanese">日本語</option>
+      <option value="German">Deutsch</option>
+      <option value="Italian">Italiano</option>
+      <option value="Turkish">Türkçe</option>
+      <option value="Korean">한국어</option>
+      <option value="Dutch">Nederlands</option>
+      <option value="Thai">ไทย</option>
+      <option value="Vietnamese">Tiếng Việt</option>
+      <option value="Greek">Ελληνικά</option>
+      <option value="Hebrew">עברית</option>
+      <option value="Polish">Polski</option>
+      <option value="Swedish">Svenska</option>
+      <option value="Danish">Dansk</option>
+      <option value="Norwegian">Norsk</option>
+      <option value="Finnish">Suomi</option>
+    </select>
+    <button onclick="generateAIContent()">Generate</button>
+    <div id="aiResult"></div>
+  </section>
+</main>
+<footer>
+  <p>© 2026 Digital Babber</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
+app.post("/generate", async (req, res) => {
+  const { topic, platform, language } = req.body;
+  try {
+    const prompt = `
+Create viral ${platform} content.
+Topic: ${topic}
+Language: ${language}
+Give:
+1) Catchy Title
+2) Short Content
+3) 6 Trending Hashtags
+`;
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    const text = completion.choices[0].message.content;
+
+    res.json({
+      success: true,
+      data: {
+        title: `🔥 ${topic} (${platform})`,
+        content: text,
+        hashtags: [
+          "#DigitalMarketing",
+          "#ContentCreator",
+          "#DigitalBabber",
+          "#AIContent",
+          "#SocialMedia",
+          "#Viral"
+        ]
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
